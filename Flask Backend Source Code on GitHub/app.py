@@ -69,8 +69,12 @@ if len(password) < 8:
     @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        email = request.form["email"]
-        password = request.form["password"]
+       email = request.form.get("email", "").strip().lower()
+password = request.form.get("password", "")
+
+if not email or not password:
+    flash("Please enter both email and password.")
+    return redirect(url_for("login"))
 
         user = User.query.filter_by(email=email).first()
 
