@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_sqlalchemy import SQLAlchemy
+from functools import wraps
 from config import Config
 
 app = Flask(__name__)
@@ -11,6 +12,16 @@ db = SQLAlchemy(app)
 
 
 # User database model
+def login_required(route_function):
+    @wraps(route_function)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please log in to access this page.")
+            return redirect(url_for("login"))
+
+        return route_function(*args, **kwargs)
+
+    return wrapper
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
