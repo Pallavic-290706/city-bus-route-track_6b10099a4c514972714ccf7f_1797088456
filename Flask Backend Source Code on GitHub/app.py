@@ -58,6 +58,22 @@ def register():
         return redirect(url_for("login"))
 
     return render_template("register.html")
+    @app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form["email"]
+        password = request.form["password"]
+
+        user = User.query.filter_by(email=email).first()
+
+        if user and check_password_hash(user.password, password):
+            flash("Login successful!")
+            return redirect(url_for("home"))
+
+        flash("Invalid email or password.")
+        return redirect(url_for("login"))
+
+    return render_template("login.html")
 
 
 if __name__ == "__main__":
