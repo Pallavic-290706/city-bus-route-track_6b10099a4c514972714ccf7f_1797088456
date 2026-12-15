@@ -33,9 +33,17 @@ def home():
     @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        name = request.form["name"]
-        email = request.form["email"]
-        password = request.form["password"]
+        name = request.form.get("name", "").strip()
+email = request.form.get("email", "").strip().lower()
+password = request.form.get("password", "")
+
+if not name or not email or not password:
+    flash("Please fill in all fields.")
+    return redirect(url_for("register"))
+
+if len(password) < 8:
+    flash("Password must be at least 8 characters long.")
+    return redirect(url_for("register"))
 
         existing_user = User.query.filter_by(email=email).first()
 
